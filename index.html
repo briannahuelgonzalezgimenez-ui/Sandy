@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Sandy 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --pink:#ff4da6;
+  --purple:#7b2cbf;
+  --dark:#0f1020;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Inter',sans-serif;
+  height:100vh;
+  overflow:hidden;
+  background:radial-gradient(circle at top,#ff99cc,#7b2cbf 60%,#1a1a2e);
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  transition:1.2s ease;
+}
+
+body.dark{
+  background:var(--dark);
+}
+
+/* START SCREEN */
+.startScreen{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:10;
+  cursor:pointer;
+  transition:1s;
+}
+
+.startScreen h1{
+  font-family:'Playfair Display',serif;
+  font-size:40px;
+  margin-bottom:20px;
+  animation:pulse 2s infinite;
+}
+
+.startScreen p{
+  opacity:0.7;
+}
+
+@keyframes pulse{
+  0%,100%{opacity:0.6;}
+  50%{opacity:1;}
+}
+
+.startScreen.hide{
+  opacity:0;
+  pointer-events:none;
+}
+
+/* CARD */
+.card{
+  width:90%;
+  max-width:520px;
+  padding:50px 40px;
+  border-radius:30px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(30px);
+  box-shadow:0 30px 80px rgba(0,0,0,0.5);
+  text-align:center;
+  z-index:2;
+  opacity:0;
+  transform:translateY(40px);
+  transition:1.2s ease;
+}
+
+.card.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+h2{
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  margin-bottom:15px;
+}
+
+.countdown{
+  font-size:14px;
+  opacity:0.8;
+  margin-bottom:30px;
+}
+
+.buttons{
+  position:relative;
+  height:100px;
+}
+
+button{
+  padding:15px 36px;
+  border:none;
+  border-radius:50px;
+  font-size:16px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+}
+
+#yes{
+  background:white;
+  color:var(--pink);
+  box-shadow:0 10px 30px rgba(255,255,255,0.4);
+}
+
+#yes:hover{transform:scale(1.15);}
+
+#no{
+  background:rgba(0,0,0,0.4);
+  color:white;
+  position:absolute;
+  left:60%;
+}
+
+.final{
+  margin-top:30px;
+  opacity:0;
+  transform:translateY(20px);
+  transition:1s;
+  font-size:20px;
+}
+
+.final.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* BIG NAME */
+.bigName{
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  font-size:90px;
+  font-family:'Playfair Display',serif;
+  text-shadow:0 0 40px #ff4da6,0 0 120px white;
+  opacity:0;
+  transition:1.5s ease;
+  z-index:3;
+}
+
+.bigName.show{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+/* LETTER EFFECT */
+.letter{
+  position:fixed;
+  bottom:-100%;
+  left:50%;
+  transform:translateX(-50%);
+  width:300px;
+  background:white;
+  color:#333;
+  padding:25px;
+  border-radius:15px;
+  text-align:center;
+  font-size:14px;
+  transition:1.2s ease;
+  z-index:4;
+}
+
+.letter.show{
+  bottom:15%;
+}
+
+/* HEARTS FLOATING BACKGROUND */
+.bgHeart{
+  position:fixed;
+  font-size:18px;
+  opacity:0.3;
+  animation:floatUp 8s linear infinite;
+}
+
+@keyframes floatUp{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-10vh);}
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="startScreen" id="startScreen">
+  <h1>Para Sandy 💖</h1>
+  <p>Toca para comenzar</p>
+</div>
+
+<div class="card" id="card">
+  <h2>Sandy, ¿quieres ser mi San Valentín? 💕</h2>
+  <div class="countdown" id="countdown"></div>
+
+  <div class="buttons">
+    <button id="yes">Sí 💍</button>
+    <button id="no">No 😅</button>
+  </div>
+
+  <div class="final" id="final">
+    ✨ Sabía que dirías que sí ✨<br>
+    💌 14 de febrero — 20:00 horas 💌
+  </div>
+</div>
+
+<div class="bigName" id="bigName">SANDY 💖</div>
+
+<div class="letter" id="letter">
+  Sandy,<br><br>
+  Prometo hacer de este 14 de febrero<br>
+  una noche mágica e inolvidable 💖
+</div>
+
+<canvas id="fireworksCanvas"></canvas>
+
+<audio id="music" loop>
+<source src="https://cdn.pixabay.com/download/audio/2021/09/20/audio_884fe92c9e.mp3?filename=romantic-piano-11706.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const startScreen=document.getElementById("startScreen");
+const card=document.getElementById("card");
+const yes=document.getElementById("yes");
+const no=document.getElementById("no");
+const final=document.getElementById("final");
+const bigName=document.getElementById("bigName");
+const letter=document.getElementById("letter");
+const music=document.getElementById("music");
+
+let size=16;
+
+startScreen.addEventListener("click",()=>{
+  startScreen.classList.add("hide");
+  card.classList.add("show");
+  music.volume=0;
+  music.play();
+  let vol=0;
+  const fade=setInterval(()=>{
+    vol+=0.05;
+    music.volume=vol;
+    if(vol>=0.4) clearInterval(fade);
+  },200);
+});
+
+/* BOTÓN NO */
+function moveNo(){
+  const maxX=window.innerWidth-120;
+  const maxY=window.innerHeight-120;
+  no.style.left=Math.random()*maxX+"px";
+  no.style.top=Math.random()*maxY+"px";
+  size+=4;
+  yes.style.fontSize=size+"px";
+}
+no.addEventListener("mouseover",moveNo);
+no.addEventListener("touchstart",moveNo);
+
+/* ACEPTAR */
+yes.addEventListener("click",()=>{
+  yes.style.display="none";
+  no.style.display="none";
+  final.classList.add("show");
+  bigName.classList.add("show");
+  letter.classList.add("show");
+  document.body.classList.add("dark");
+  fireworks();
+});
+
+/* COUNTDOWN */
+function updateCountdown(){
+  const now=new Date();
+  const year=now.getFullYear();
+  let date=new Date(year,1,14,20,0,0);
+  if(now>date) date=new Date(year+1,1,14,20,0,0);
+  const diff=date-now;
+  const d=Math.floor(diff/(1000*60*60*24));
+  const h=Math.floor((diff/(1000*60*60))%24);
+  const m=Math.floor((diff/1000/60)%60);
+  const s=Math.floor((diff/1000)%60);
+  document.getElementById("countdown").innerHTML=
+  `⏳ Faltan ${d}d ${h}h ${m}m ${s}s 💕`;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+/* CORAZONES DE FONDO */
+setInterval(()=>{
+  const heart=document.createElement("div");
+  heart.className="bgHeart";
+  heart.innerHTML="💖";
+  heart.style.left=Math.random()*100+"vw";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),8000);
+},800);
+
+/* FUEGOS */
+function fireworks(){
+  const canvas=document.getElementById("fireworksCanvas");
+  const ctx=canvas.getContext("2d");
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+
+  for(let i=0;i<5;i++){
+    setTimeout(()=>{
+      for(let j=0;j<100;j++){
+        const x=canvas.width/2;
+        const y=canvas.height/2;
+        const angle=Math.random()*2*Math.PI;
+        const speed=Math.random()*6+2;
+        let life=80;
+
+        function draw(px,py){
+          if(life<=0) return;
+          ctx.beginPath();
+          ctx.arc(px,py,2,0,Math.PI*2);
+          ctx.fillStyle=`hsl(${Math.random()*360},100%,60%)`;
+          ctx.fill();
+          px+=Math.cos(angle)*speed;
+          py+=Math.sin(angle)*speed;
+          life--;
+          requestAnimationFrame(()=>draw(px,py));
+        }
+        draw(x,y);
+      }
+    },i*700);
+  }
+}
+</script>
+
+</body>
+</html>
